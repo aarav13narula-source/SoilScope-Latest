@@ -15,6 +15,33 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <!-- Leaflet JS -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+  var fbDB = null;
+  try {
+    const firebaseConfig = {
+      apiKey: "AIzaSyBuaOr7EPUuHfDUaL7pOAXqJt-ply0M8ag",
+      authDomain: "soilscope-59fc4.firebaseapp.com",
+      databaseURL: "https://soilscope-59fc4-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "soilscope-59fc4",
+      storageBucket: "soilscope-59fc4.firebasestorage.app",
+      messagingSenderId: "862699881512",
+      appId: "1:862699881512:web:8ffefd74f3fe907590611d",
+      measurementId: "G-R5T71023LC"
+    };
+    firebase.initializeApp(firebaseConfig);
+    fbDB = firebase.database();
+    console.log('Firebase initialized successfully, DB URL:', firebaseConfig.databaseURL);
+    // Quick connectivity test
+    fbDB.ref('.info/connected').on('value', function(snap){
+      console.log('Firebase connected:', snap.val());
+    });
+  } catch(e) {
+    console.warn('Firebase init failed — using localStorage only:', e.message);
+  }
+</script>
 
 <style>
 :root {
@@ -1886,9 +1913,11 @@ main::before{
   <div class="ob-progress-bar"><div class="ob-progress-fill" id="ob-progress-fill"></div></div>
 </div>
 
+<!-- GLOBAL TOAST (outside app so it shows on login/onboarding too) -->
+<div id="toast" class="toast">Language: English</div>
+
 <!-- ══ MAIN APP ══ -->
 <div id="app">
-  <div id="toast" class="toast">Language: English</div>
 
   <!-- SIDEBAR -->
   <div class="sidebar" id="sidebar">
@@ -3106,11 +3135,44 @@ function showToast(msg,isErr=false){
   setTimeout(()=>t.classList.remove('show'),3200);
 }
 
-/* ── AUTH ── */
+/* ── AUTH (Firebase + localStorage fallback) ── */
+// Sanitize phone key for Firebase paths (no dots, #, $, [, ])
+function sanitizeKey(key){ return key.replace(/[.#$\[\]\/]/g,'_'); }
+
 function getAllAccounts(){
   try{ return JSON.parse(localStorage.getItem('soilscope_accounts')||'{}'); }catch(e){ return {}; }
 }
 function saveAllAccounts(accs){ localStorage.setItem('soilscope_accounts',JSON.stringify(accs)); }
+
+// Firebase: save account to cloud
+function fbSaveAccount(phoneKey, accountData){
+  try{
+    if(!fbDB){console.warn('Firebase not available — skipping cloud save');return;}
+    const safeKey=sanitizeKey(phoneKey);
+    const toSave={...accountData};
+    delete toSave.password;
+    console.log('Saving to Firebase path: accounts/'+safeKey, toSave);
+    fbDB.ref('accounts/'+safeKey).set(toSave)
+      .then(()=> console.log('Account saved to Firebase successfully!'))
+      .catch(e=> console.warn('Firebase save failed:',e.message,e.code));
+  }catch(e){ console.warn('Firebase save error:',e); }
+}
+
+// Firebase: get account from cloud (always returns a Promise)
+function fbGetAccount(phoneKey){
+  try{
+    if(!fbDB) { console.warn('Firebase not available — skipping cloud read'); return Promise.resolve(null); }
+    const safeKey=sanitizeKey(phoneKey);
+    console.log('Reading from Firebase path: accounts/'+safeKey);
+    return fbDB.ref('accounts/'+safeKey).once('value')
+      .then(snap=>{ const val=snap.val(); console.log('Firebase read result:',val); return val; })
+      .catch(e=>{ console.warn('Firebase read failed:',e.message,e.code); return null; });
+  }catch(e){
+    console.warn('Firebase get error:',e);
+    return Promise.resolve(null);
+  }
+}
+
 function simpleHash(str){ let h=0; for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i);h|=0;} return 'h_'+Math.abs(h).toString(36); }
 
 // Phone number digit limits per country code
@@ -3165,13 +3227,33 @@ function handleLogin(e){
   const reqLen=getPhoneMaxLen(countryCode);
   if(phoneNum.length!==reqLen){showToast(t('err_phone_digits')||'Phone number must be exactly '+reqLen+' digits',true);return;}
   const phoneKey=(countryCode+phoneNum).replace(/\s/g,'');
-  const accounts=getAllAccounts();
   const errMsg=t('err_invalid_login')||'Incorrect phone number or password. Please try again.';
-  if(!accounts[phoneKey]){showToast(errMsg,true);return;}
-  if(accounts[phoneKey].pwHash !== simpleHash(p)){showToast(errMsg,true);return;}
-  accounts[phoneKey].loginDate=new Date().toLocaleString();
-  saveAllAccounts(accounts);
-  currentUser={...accounts[phoneKey], password:p};
+
+  // Try Firebase first, then fall back to localStorage
+  fbGetAccount(phoneKey).then(fbAccount=>{
+    let account=fbAccount;
+    if(!account){
+      const localAccounts=getAllAccounts();
+      account=localAccounts[phoneKey]||null;
+    }
+    _doLogin(account, phoneKey, p, errMsg);
+  }).catch(err=>{
+    console.warn('Firebase login check failed, using localStorage:', err.message);
+    const localAccounts=getAllAccounts();
+    _doLogin(localAccounts[phoneKey]||null, phoneKey, p, errMsg);
+  });
+}
+function _doLogin(account, phoneKey, p, errMsg){
+  if(!account){showToast(errMsg,true);return;}
+  if(account.pwHash !== simpleHash(p)){showToast(errMsg,true);return;}
+  const now=new Date().toLocaleString();
+  account.loginDate=now;
+  currentUser={...account, password:p};
+  // Save to both Firebase and localStorage
+  fbSaveAccount(phoneKey, account);
+  const localAccounts=getAllAccounts();
+  localAccounts[phoneKey]=account;
+  saveAllAccounts(localAccounts);
   localStorage.setItem('userData',JSON.stringify(currentUser));
   launchApp();
   showToast('Welcome back, '+currentUser.name+'!');
@@ -3189,25 +3271,32 @@ function handleCreateAccount(e){
   if(phone.length!==reqLen){showToast(t('err_phone_digits')||'Phone number must be exactly '+reqLen+' digits',true);return;}
   if(p.length<4){showToast('Password must be at least 4 characters',true);return;}
   const phoneKey=(countryCode+phone).replace(/\s/g,'');
-  const accounts=getAllAccounts();
-  if(accounts[phoneKey]){showToast(t('err_phone_exists')||'This phone number is already registered. Please sign in instead.',true);return;}
+
+  // Check Firebase first, then localStorage — but don't block if Firebase is down
+  fbGetAccount(phoneKey).then(fbExisting=>{
+    _doCreateAccount(fbExisting, phoneKey, fullName, countryCode, p);
+  }).catch(err=>{
+    console.warn('Firebase check failed, using localStorage:', err.message);
+    _doCreateAccount(null, phoneKey, fullName, countryCode, p);
+  });
+}
+function _doCreateAccount(fbExisting, phoneKey, fullName, countryCode, p){
+  const localAccounts=getAllAccounts();
+  if(fbExisting||localAccounts[phoneKey]){showToast(t('err_phone_exists')||'This phone number is already registered. Please sign in instead.',true);return;}
+
   const now=new Date().toLocaleString();
   const nameParts=fullName.split(' ');
   const initials=(nameParts[0][0]+(nameParts.length>1?nameParts[nameParts.length-1][0]:'')).toUpperCase();
-  currentUser={
-    name:fullName,
-    initial:initials,
-    username:phoneKey,
-    phone:phoneKey,
-    countryCode:countryCode,
-    password:p,
-    pwHash:simpleHash(p),
-    loginDate:now,
-    createdDate:now
-  };
-  accounts[phoneKey]={name:currentUser.name,initial:currentUser.initial,username:phoneKey,phone:phoneKey,countryCode:countryCode,pwHash:currentUser.pwHash,loginDate:now,createdDate:now};
-  saveAllAccounts(accounts);
+  const accountData={name:fullName,initial:initials,username:phoneKey,phone:phoneKey,countryCode:countryCode,pwHash:simpleHash(p),loginDate:now,createdDate:now};
+
+  currentUser={...accountData, password:p};
+
+  // Save to Firebase + localStorage
+  fbSaveAccount(phoneKey, accountData);
+  localAccounts[phoneKey]=accountData;
+  saveAllAccounts(localAccounts);
   localStorage.setItem('userData',JSON.stringify(currentUser));
+
   // Show onboarding carousel instead of going directly to app
   showOnboarding();
 }
