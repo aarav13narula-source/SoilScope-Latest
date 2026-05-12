@@ -350,16 +350,65 @@ h1,h2,h3{font-family:'DM Serif Display',serif;line-height:1.2}
 .sidebar.collapsed .sidebar-lang-text,.sidebar.collapsed .sidebar-lang-arrow{opacity:0;width:0}
 .sidebar-lang-dropdown{
   position:absolute;bottom:calc(100% + 8px);left:10px;right:10px;
-  background:var(--green-800);border:1px solid rgba(255,255,255,0.1);
-  border-radius:var(--radius-sm);overflow:hidden;display:none;z-index:300;
+  background:var(--green-800);border:1px solid rgba(255,255,255,0.12);
+  border-radius:var(--radius-sm);overflow:hidden;
+  display:none;flex-direction:column;
+  z-index:300;
+  box-shadow:0 -8px 32px rgba(0,0,0,0.4);
+  max-height:320px;
 }
-.sidebar-lang-dropdown.show{display:block}
+.sidebar-lang-dropdown.show{display:flex}
+.lang-search-wrap{
+  padding:8px;border-bottom:1px solid rgba(255,255,255,0.08);
+  flex-shrink:0;
+}
+.lang-search{
+  width:100%;padding:7px 10px;
+  background:rgba(255,255,255,0.07);
+  border:1px solid rgba(255,255,255,0.12);border-radius:6px;
+  color:white;font-size:12px;font-family:'Outfit',sans-serif;
+  outline:none;transition:border-color 0.2s;
+}
+.lang-search::placeholder{color:rgba(255,255,255,0.3)}
+.lang-search:focus{border-color:rgba(82,183,136,0.5)}
+.lang-opts-scroll{overflow-y:auto;flex:1;overscroll-behavior:contain}
+.lang-opts-scroll::-webkit-scrollbar{width:3px}
+.lang-opts-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:2px}
+.lang-opts-scroll::-webkit-scrollbar-track{background:transparent}
 .lang-opt{
   padding:10px 14px;color:rgba(255,255,255,0.7);cursor:pointer;font-size:13px;
   transition:background 0.15s;
 }
 .lang-opt:hover{background:rgba(255,255,255,0.08)}
 .lang-opt.active{background:rgba(82,183,136,0.2);color:var(--green-400)}
+
+/* ── TRANSLATION LOADING OVERLAY ── */
+#transl-overlay{
+  display:none;position:fixed;inset:0;z-index:9999;
+  background:rgba(0,0,0,0.55);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  align-items:center;justify-content:center;
+  flex-direction:column;gap:14px;
+}
+#transl-overlay.show{display:flex}
+.transl-card{
+  background:var(--green-800,#1a4f32);
+  border:1px solid rgba(82,183,136,0.3);
+  border-radius:16px;padding:28px 36px;
+  text-align:center;
+  box-shadow:0 16px 48px rgba(0,0,0,0.5);
+  min-width:220px;
+}
+.transl-spinner{
+  width:36px;height:36px;border-radius:50%;
+  border:3px solid rgba(82,183,136,0.2);
+  border-top-color:var(--green-400,#74c69d);
+  animation:spin 0.8s linear infinite;
+  margin:0 auto 14px;
+}
+.transl-label{color:rgba(255,255,255,0.9);font-family:'Outfit',sans-serif;font-size:14px;font-weight:500}
+.transl-sublabel{color:rgba(255,255,255,0.45);font-family:'Outfit',sans-serif;font-size:12px;margin-top:4px}
 
 .toggle-sidebar-btn{
   margin-top:8px;width:100%;padding:9px;border-radius:var(--radius-sm);
@@ -2156,6 +2205,15 @@ main::before{
 <!-- GLOBAL TOAST (outside app so it shows on login/onboarding too) -->
 <div id="toast" class="toast">Language: English</div>
 
+<!-- TRANSLATION LOADING OVERLAY -->
+<div id="transl-overlay">
+  <div class="transl-card">
+    <div class="transl-spinner"></div>
+    <div class="transl-label" id="transl-label">Translating…</div>
+    <div class="transl-sublabel" id="transl-sublabel">Fetching translations</div>
+  </div>
+</div>
+
 <!-- ══ MAIN APP ══ -->
 <div id="app">
 
@@ -2218,11 +2276,12 @@ main::before{
 
     <div class="sidebar-bottom" style="position:relative">
       <div id="sidebar-lang-dropdown" class="sidebar-lang-dropdown">
-        <div class="lang-opt active" data-lang="en">🇮🇳 English</div>
-        <div class="lang-opt" data-lang="hi">🇮🇳 हिन्दी</div>
-        <div class="lang-opt" data-lang="pa">🇮🇳 ਪੰਜਾਬੀ</div>
-        <div class="lang-opt" data-lang="es">🇪🇸 Español</div>
-        <div class="lang-opt" data-lang="fr">🇫🇷 Français</div>
+        <div class="lang-search-wrap">
+          <input type="text" class="lang-search" id="lang-search" placeholder="Search languages…" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="lang-opts-scroll" id="lang-opts-scroll">
+          <!-- Populated by JS -->
+        </div>
       </div>
       <button class="sidebar-lang-btn" id="sidebar-lang-btn">
         <i class="fas fa-globe" style="font-size:13px"></i>
@@ -3033,42 +3092,313 @@ const translations = {
   }
 };
 
+/* ══════════════════════════════════════
+   LANGUAGE REGISTRY — 100+ languages
+══════════════════════════════════════ */
+const LANGUAGES = {
+  'af':    {name:'Afrikaans',     flag:'🇿🇦', native:'Afrikaans'},
+  'sq':    {name:'Albanian',      flag:'🇦🇱', native:'Shqip'},
+  'am':    {name:'Amharic',       flag:'🇪🇹', native:'አማርኛ'},
+  'ar':    {name:'Arabic',        flag:'🇸🇦', native:'العربية',   rtl:true},
+  'hy':    {name:'Armenian',      flag:'🇦🇲', native:'Հայերեն'},
+  'az':    {name:'Azerbaijani',   flag:'🇦🇿', native:'Azərbaycanca'},
+  'eu':    {name:'Basque',        flag:'🏳️', native:'Euskara'},
+  'be':    {name:'Belarusian',    flag:'🇧🇾', native:'Беларуская'},
+  'bn':    {name:'Bengali',       flag:'🇧🇩', native:'বাংলা'},
+  'bs':    {name:'Bosnian',       flag:'🇧🇦', native:'Bosanski'},
+  'bg':    {name:'Bulgarian',     flag:'🇧🇬', native:'Български'},
+  'ca':    {name:'Catalan',       flag:'🏳️', native:'Català'},
+  'ceb':   {name:'Cebuano',       flag:'🇵🇭', native:'Cebuano'},
+  'zh-CN': {name:'Chinese (Simplified)',  flag:'🇨🇳', native:'中文(简体)'},
+  'zh-TW': {name:'Chinese (Traditional)',flag:'🇹🇼', native:'中文(繁體)'},
+  'co':    {name:'Corsican',      flag:'🇫🇷', native:'Corsu'},
+  'hr':    {name:'Croatian',      flag:'🇭🇷', native:'Hrvatski'},
+  'cs':    {name:'Czech',         flag:'🇨🇿', native:'Čeština'},
+  'da':    {name:'Danish',        flag:'🇩🇰', native:'Dansk'},
+  'nl':    {name:'Dutch',         flag:'🇳🇱', native:'Nederlands'},
+  'en':    {name:'English',       flag:'🇬🇧', native:'English'},
+  'eo':    {name:'Esperanto',     flag:'🌍', native:'Esperanto'},
+  'et':    {name:'Estonian',      flag:'🇪🇪', native:'Eesti'},
+  'fi':    {name:'Finnish',       flag:'🇫🇮', native:'Suomi'},
+  'fr':    {name:'French',        flag:'🇫🇷', native:'Français'},
+  'fy':    {name:'Frisian',       flag:'🇳🇱', native:'Frysk'},
+  'gl':    {name:'Galician',      flag:'🏳️', native:'Galego'},
+  'ka':    {name:'Georgian',      flag:'🇬🇪', native:'ქართული'},
+  'de':    {name:'German',        flag:'🇩🇪', native:'Deutsch'},
+  'el':    {name:'Greek',         flag:'🇬🇷', native:'Ελληνικά'},
+  'gu':    {name:'Gujarati',      flag:'🇮🇳', native:'ગુજરાતી'},
+  'ht':    {name:'Haitian Creole',flag:'🇭🇹', native:'Kreyòl'},
+  'ha':    {name:'Hausa',         flag:'🇳🇬', native:'Hausa'},
+  'haw':   {name:'Hawaiian',      flag:'🇺🇸', native:'ʻŌlelo Hawaiʻi'},
+  'he':    {name:'Hebrew',        flag:'🇮🇱', native:'עברית',      rtl:true},
+  'hi':    {name:'Hindi',         flag:'🇮🇳', native:'हिन्दी'},
+  'hmn':   {name:'Hmong',         flag:'🇻🇳', native:'Hmoob'},
+  'hu':    {name:'Hungarian',     flag:'🇭🇺', native:'Magyar'},
+  'is':    {name:'Icelandic',     flag:'🇮🇸', native:'Íslenska'},
+  'ig':    {name:'Igbo',          flag:'🇳🇬', native:'Igbo'},
+  'id':    {name:'Indonesian',    flag:'🇮🇩', native:'Bahasa Indonesia'},
+  'ga':    {name:'Irish',         flag:'🇮🇪', native:'Gaeilge'},
+  'it':    {name:'Italian',       flag:'🇮🇹', native:'Italiano'},
+  'ja':    {name:'Japanese',      flag:'🇯🇵', native:'日本語'},
+  'jw':    {name:'Javanese',      flag:'🇮🇩', native:'Basa Jawa'},
+  'kn':    {name:'Kannada',       flag:'🇮🇳', native:'ಕನ್ನಡ'},
+  'kk':    {name:'Kazakh',        flag:'🇰🇿', native:'Қазақша'},
+  'km':    {name:'Khmer',         flag:'🇰🇭', native:'ខ្មែរ'},
+  'rw':    {name:'Kinyarwanda',   flag:'🇷🇼', native:'Kinyarwanda'},
+  'ko':    {name:'Korean',        flag:'🇰🇷', native:'한국어'},
+  'ku':    {name:'Kurdish (Kurmanji)', flag:'🇹🇷', native:'Kurdî', rtl:false},
+  'ky':    {name:'Kyrgyz',        flag:'🇰🇬', native:'Кыргызча'},
+  'lo':    {name:'Lao',           flag:'🇱🇦', native:'ລາວ'},
+  'la':    {name:'Latin',         flag:'🏛️', native:'Latine'},
+  'lv':    {name:'Latvian',       flag:'🇱🇻', native:'Latviešu'},
+  'lt':    {name:'Lithuanian',    flag:'🇱🇹', native:'Lietuvių'},
+  'lb':    {name:'Luxembourgish', flag:'🇱🇺', native:'Lëtzebuergesch'},
+  'mk':    {name:'Macedonian',    flag:'🇲🇰', native:'Македонски'},
+  'mg':    {name:'Malagasy',      flag:'🇲🇬', native:'Malagasy'},
+  'ms':    {name:'Malay',         flag:'🇲🇾', native:'Bahasa Melayu'},
+  'ml':    {name:'Malayalam',     flag:'🇮🇳', native:'മലയാളം'},
+  'mt':    {name:'Maltese',       flag:'🇲🇹', native:'Malti'},
+  'mi':    {name:'Maori',         flag:'🇳🇿', native:'Māori'},
+  'mr':    {name:'Marathi',       flag:'🇮🇳', native:'मराठी'},
+  'mn':    {name:'Mongolian',     flag:'🇲🇳', native:'Монгол'},
+  'my':    {name:'Myanmar (Burmese)', flag:'🇲🇲', native:'မြန်မာ'},
+  'ne':    {name:'Nepali',        flag:'🇳🇵', native:'नेपाली'},
+  'no':    {name:'Norwegian',     flag:'🇳🇴', native:'Norsk'},
+  'ny':    {name:'Nyanja (Chichewa)', flag:'🇲🇼', native:'Chichewa'},
+  'or':    {name:'Odia (Oriya)',  flag:'🇮🇳', native:'ଓଡ଼ିଆ'},
+  'ps':    {name:'Pashto',        flag:'🇦🇫', native:'پښتو',       rtl:true},
+  'fa':    {name:'Persian',       flag:'🇮🇷', native:'فارسی',      rtl:true},
+  'pl':    {name:'Polish',        flag:'🇵🇱', native:'Polski'},
+  'pt':    {name:'Portuguese',    flag:'🇧🇷', native:'Português'},
+  'pa':    {name:'Punjabi',       flag:'🇮🇳', native:'ਪੰਜਾਬੀ'},
+  'ro':    {name:'Romanian',      flag:'🇷🇴', native:'Română'},
+  'ru':    {name:'Russian',       flag:'🇷🇺', native:'Русский'},
+  'sm':    {name:'Samoan',        flag:'🇼🇸', native:'Gagana Samoa'},
+  'gd':    {name:'Scots Gaelic',  flag:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', native:'Gàidhlig'},
+  'sr':    {name:'Serbian',       flag:'🇷🇸', native:'Српски'},
+  'st':    {name:'Sesotho',       flag:'🇱🇸', native:'Sesotho'},
+  'sn':    {name:'Shona',         flag:'🇿🇼', native:'chiShona'},
+  'sd':    {name:'Sindhi',        flag:'🇵🇰', native:'سنڌي',      rtl:true},
+  'si':    {name:'Sinhala',       flag:'🇱🇰', native:'සිංහල'},
+  'sk':    {name:'Slovak',        flag:'🇸🇰', native:'Slovenčina'},
+  'sl':    {name:'Slovenian',     flag:'🇸🇮', native:'Slovenščina'},
+  'so':    {name:'Somali',        flag:'🇸🇴', native:'Soomaali'},
+  'es':    {name:'Spanish',       flag:'🇪🇸', native:'Español'},
+  'su':    {name:'Sundanese',     flag:'🇮🇩', native:'Basa Sunda'},
+  'sw':    {name:'Swahili',       flag:'🇰🇪', native:'Kiswahili'},
+  'sv':    {name:'Swedish',       flag:'🇸🇪', native:'Svenska'},
+  'tl':    {name:'Tagalog (Filipino)', flag:'🇵🇭', native:'Filipino'},
+  'tg':    {name:'Tajik',         flag:'🇹🇯', native:'Тоҷикӣ'},
+  'ta':    {name:'Tamil',         flag:'🇮🇳', native:'தமிழ்'},
+  'tt':    {name:'Tatar',         flag:'🇷🇺', native:'Татар'},
+  'te':    {name:'Telugu',        flag:'🇮🇳', native:'తెలుగు'},
+  'th':    {name:'Thai',          flag:'🇹🇭', native:'ไทย'},
+  'tr':    {name:'Turkish',       flag:'🇹🇷', native:'Türkçe'},
+  'tk':    {name:'Turkmen',       flag:'🇹🇲', native:'Türkmen'},
+  'uk':    {name:'Ukrainian',     flag:'🇺🇦', native:'Українська'},
+  'ur':    {name:'Urdu',          flag:'🇵🇰', native:'اردو',       rtl:true},
+  'ug':    {name:'Uyghur',        flag:'🇨🇳', native:'ئۇيغۇرچە',   rtl:true},
+  'uz':    {name:'Uzbek',         flag:'🇺🇿', native:'Oʻzbekcha'},
+  'vi':    {name:'Vietnamese',    flag:'🇻🇳', native:'Tiếng Việt'},
+  'cy':    {name:'Welsh',         flag:'🏴󠁧󠁢󠁷󠁬󠁳󠁿', native:'Cymraeg'},
+  'xh':    {name:'Xhosa',         flag:'🇿🇦', native:'isiXhosa'},
+  'yi':    {name:'Yiddish',       flag:'🇮🇱', native:'ייִדיש',     rtl:true},
+  'yo':    {name:'Yoruba',        flag:'🇳🇬', native:'Yorùbá'},
+  'zu':    {name:'Zulu',          flag:'🇿🇦', native:'isiZulu'}
+};
+
+/* ══════════════════════════════════════
+   TRANSLATION ENGINE
+══════════════════════════════════════ */
+// Load cache from localStorage: { 'fr': { key: translated, ... }, ... }
+let translCache = {};
+try { translCache = JSON.parse(localStorage.getItem('translCache') || '{}'); } catch(e) { translCache = {}; }
+
+// Per-session translated strings for current language
+let activeTranslations = {};
+
 let currentLanguage = localStorage.getItem('language') || 'en';
-function t(key){ return (translations[currentLanguage] && translations[currentLanguage][key]) || (translations.en[key]) || key; }
+
+function t(key){
+  // 1. Live API translations (current session / cache)
+  if(activeTranslations[key]) return activeTranslations[key];
+  // 2. Built-in translations (5 languages)
+  return (translations[currentLanguage]&&translations[currentLanguage][key])||(translations.en[key])||key;
+}
+
+/* --- Google Translate unofficial API --- */
+async function gtranslateOne(text, lang){
+  if(!text || !text.trim()) return text;
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(lang)}&dt=t&q=${encodeURIComponent(text)}`;
+  const r = await fetch(url);
+  const d = await r.json();
+  return d[0].map(p => p[0]).join('').trim();
+}
+
+/* Concurrency-limited batch translate all [data-i18n] strings */
+async function translateUI(lang){
+  // Collect unique keys → english source text
+  const keyMap = new Map();
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if(k && !keyMap.has(k)) keyMap.set(k, translations.en[k] || el.textContent.trim());
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const k = el.getAttribute('data-i18n-placeholder');
+    if(k && !keyMap.has(k)) keyMap.set(k, translations.en[k] || el.placeholder || '');
+  });
+
+  const entries = [...keyMap.entries()].filter(([,v]) => v.trim());
+  const result = {};
+  const CONCURRENCY = 8;
+  let i = 0;
+
+  // Update progress label
+  const lbl = document.getElementById('transl-sublabel');
+  const total = entries.length;
+
+  async function worker(){
+    while(i < entries.length){
+      const idx = i++;
+      const [key, text] = entries[idx];
+      try {
+        result[key] = await gtranslateOne(text, lang);
+      } catch(e) {
+        result[key] = translations.en[key] || text;
+      }
+      if(lbl) lbl.textContent = `${Math.min(idx+1, total)} / ${total} strings`;
+    }
+  }
+
+  const workers = Array.from({length: Math.min(CONCURRENCY, entries.length)}, () => worker());
+  await Promise.all(workers);
+  return result;
+}
+
+/* Rebuild the dropdown with current language list + search filter */
+function buildLangDropdown(filter=''){
+  const scroll = document.getElementById('lang-opts-scroll');
+  if(!scroll) return;
+  const q = filter.toLowerCase();
+  const html = Object.entries(LANGUAGES)
+    .filter(([code, l]) =>
+      !q ||
+      l.name.toLowerCase().includes(q) ||
+      (l.native && l.native.toLowerCase().includes(q)) ||
+      code.toLowerCase().includes(q)
+    )
+    .map(([code, l]) => {
+      const isActive = code === currentLanguage;
+      return `<div class="lang-opt${isActive?' active':''}" data-lang="${code}" style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:16px;line-height:1;flex-shrink:0">${l.flag}</span>
+        <span style="flex:1;min-width:0">
+          <span style="display:block;font-size:12px;font-weight:500">${l.name}</span>
+          <span style="display:block;font-size:10px;opacity:0.5">${l.native}</span>
+        </span>
+        ${isActive ? '<i class="fas fa-check" style="color:var(--green-400);font-size:10px;flex-shrink:0"></i>' : ''}
+      </div>`;
+    }).join('');
+  scroll.innerHTML = html || '<div style="padding:12px;color:rgba(255,255,255,0.4);font-size:12px;text-align:center">No languages found</div>';
+
+  // Attach click handlers
+  scroll.querySelectorAll('.lang-opt').forEach(o => {
+    o.addEventListener('click', () => {
+      changeLanguage(o.dataset.lang);
+      document.getElementById('sidebar-lang-dropdown').classList.remove('show');
+    });
+  });
+}
 
 function applyTranslations(){
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const k = el.getAttribute('data-i18n');
-    if(t(k) !== k) el.textContent = t(k);
+    const v = t(k);
+    if(v && v !== k) el.textContent = v;
   });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
     const k = el.getAttribute('data-i18n-placeholder');
-    el.placeholder = t(k);
+    const v = t(k);
+    if(v) el.placeholder = v;
   });
-  const el = document.getElementById('form-toggle-text');
-  const lf = document.getElementById('login-form');
-  if(el && lf){
-    if(lf.style.display !== 'none'){
-      el.innerHTML = t('no_account') + ' <a href="#" id="form-toggle-link">' + t('create_account_link') + '</a>';
+  const formToggle = document.getElementById('form-toggle-text');
+  const loginForm  = document.getElementById('login-form');
+  if(formToggle && loginForm){
+    if(loginForm.style.display !== 'none'){
+      formToggle.innerHTML = t('no_account') + ' <a href="#" id="form-toggle-link">' + t('create_account_link') + '</a>';
     } else {
-      el.innerHTML = t('already_account') + ' <a href="#" id="form-toggle-link">' + t('sign_in') + '</a>';
+      formToggle.innerHTML = t('already_account') + ' <a href="#" id="form-toggle-link">' + t('sign_in') + '</a>';
     }
     const link = document.getElementById('form-toggle-link');
     if(link) link.addEventListener('click', e => { e.preventDefault(); toggleLoginForm(); });
   }
   const langEl = document.getElementById('account-language');
-  if(langEl) langEl.textContent = {en:'English',hi:'हिन्दी',pa:'ਪੰਜਾਬੀ',es:'Español',fr:'Français'}[currentLanguage] || 'English';
+  if(langEl) langEl.textContent = LANGUAGES[currentLanguage]?.name || 'English';
+  // RTL support
+  document.documentElement.dir = LANGUAGES[currentLanguage]?.rtl ? 'rtl' : 'ltr';
 }
 
-function changeLanguage(lang){
-  currentLanguage = lang;
-  localStorage.setItem('language', lang);
-  document.querySelectorAll('.lang-opt').forEach(o => o.classList.toggle('active', o.dataset.lang === lang));
-  const langNames = {en:'English',hi:'हिन्दी',pa:'ਪੰਜਾਬੀ',es:'Español',fr:'Français'};
-  const el = document.getElementById('sidebar-lang-text');
-  if(el) el.textContent = langNames[lang] || 'English';
-  applyTranslations();
-  showToast('Language: ' + (langNames[lang] || lang));
+async function changeLanguage(lang){
+  if(lang === currentLanguage){ return; }
+
+  const langInfo = LANGUAGES[lang] || {name: lang, flag:'🌐'};
+
+  // Built-in translations: instant (en, hi, pa, es, fr)
+  if(translations[lang]){
+    currentLanguage = lang;
+    localStorage.setItem('language', lang);
+    activeTranslations = {};
+    // Merge any cached API translations for this lang
+    if(translCache[lang]) activeTranslations = {...translCache[lang]};
+    document.querySelectorAll('.lang-opt').forEach(o => o.classList.toggle('active', o.dataset.lang === lang));
+    const el = document.getElementById('sidebar-lang-text');
+    if(el) el.textContent = langInfo.native || langInfo.name;
+    applyTranslations();
+    buildLangDropdown();
+    showToast(`${langInfo.flag} ${langInfo.name}`);
+    return;
+  }
+
+  // Check cache first
+  if(translCache[lang]){
+    currentLanguage = lang;
+    localStorage.setItem('language', lang);
+    activeTranslations = {...translCache[lang]};
+    document.querySelectorAll('.lang-opt').forEach(o => o.classList.toggle('active', o.dataset.lang === lang));
+    const el = document.getElementById('sidebar-lang-text');
+    if(el) el.textContent = langInfo.native || langInfo.name;
+    applyTranslations();
+    buildLangDropdown();
+    showToast(`${langInfo.flag} ${langInfo.name}`);
+    return;
+  }
+
+  // Show loading overlay
+  const overlay = document.getElementById('transl-overlay');
+  const label   = document.getElementById('transl-label');
+  if(overlay){ overlay.classList.add('show'); }
+  if(label) label.textContent = `Translating to ${langInfo.name}…`;
+
+  try {
+    const result = await translateUI(lang);
+    // Save to cache
+    translCache[lang] = result;
+    try { localStorage.setItem('translCache', JSON.stringify(translCache)); } catch(e){}
+
+    currentLanguage = lang;
+    localStorage.setItem('language', lang);
+    activeTranslations = {...result};
+    document.querySelectorAll('.lang-opt').forEach(o => o.classList.toggle('active', o.dataset.lang === lang));
+    const el = document.getElementById('sidebar-lang-text');
+    if(el) el.textContent = langInfo.native || langInfo.name;
+    applyTranslations();
+    buildLangDropdown();
+    showToast(`${langInfo.flag} ${langInfo.name}`);
+  } catch(err){
+    console.error('Translation failed:', err);
+    showToast('Translation failed — using English');
+  } finally {
+    if(overlay) overlay.classList.remove('show');
+  }
 }
 
 /* ══════════════════════════════════════
@@ -3669,9 +3999,9 @@ function spawnObParticles(){
 }
 
 function cycleOnboardingLang(){
-  const langs=['en','hi','pa','es','fr'];
-  const cur=langs.indexOf(currentLanguage);
-  changeLanguage(langs[(cur+1)%langs.length]);
+  const cycle = ['en','hi','pa','es','fr','ar','de','zh-CN','ru','ja','pt','tr','ko','vi'];
+  const cur = cycle.indexOf(currentLanguage);
+  changeLanguage(cycle[(cur + 1) % cycle.length]);
 }
 
 function launchApp(){
@@ -5122,8 +5452,14 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('theme-btn').querySelector('i').className=icon;
   document.getElementById('login-theme-btn').querySelector('i').className=icon;
 
-  // Language
-  changeLanguage(localStorage.getItem('language')||'en');
+  // Language — on startup just apply existing translations without re-fetching
+  const _initLang = localStorage.getItem('language') || 'en';
+  currentLanguage = _initLang;
+  if(translCache[_initLang]) activeTranslations = {...translCache[_initLang]};
+  applyTranslations();
+  const _initLangInfo = LANGUAGES[_initLang];
+  const _initLangEl = document.getElementById('sidebar-lang-text');
+  if(_initLangEl && _initLangInfo) _initLangEl.textContent = _initLangInfo.native || _initLangInfo.name;
 
   // Auth event listeners
   document.getElementById('login-form').addEventListener('submit',handleLogin);
@@ -5192,21 +5528,25 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
 
   // Language
-  document.getElementById('sidebar-lang-btn').addEventListener('click',()=>{
-    document.getElementById('sidebar-lang-dropdown').classList.toggle('show');
+  buildLangDropdown();
+  document.getElementById('sidebar-lang-btn').addEventListener('click', () => {
+    const dd = document.getElementById('sidebar-lang-dropdown');
+    dd.classList.toggle('show');
+    if(dd.classList.contains('show')){
+      buildLangDropdown();
+      setTimeout(() => { const s = document.getElementById('lang-search'); if(s) s.focus(); }, 80);
+    }
   });
-  document.querySelectorAll('.lang-opt').forEach(o=>{
-    o.addEventListener('click',()=>{
-      changeLanguage(o.dataset.lang);
-      document.getElementById('sidebar-lang-dropdown').classList.remove('show');
-    });
+  document.getElementById('lang-search')?.addEventListener('input', e => {
+    buildLangDropdown(e.target.value);
   });
-  document.getElementById('login-lang-btn').addEventListener('click',()=>{
-    const langs=['en','hi','pa','es','fr'];
-    const cur=langs.indexOf(currentLanguage);
-    changeLanguage(langs[(cur+1)%langs.length]);
+  document.getElementById('login-lang-btn').addEventListener('click', () => {
+    // Cycle through a few prominent languages on login
+    const cycle = ['en','hi','pa','es','fr','ar','zh-CN','ru','de','ja','pt','tr'];
+    const cur = cycle.indexOf(currentLanguage);
+    changeLanguage(cycle[(cur + 1) % cycle.length]);
   });
-  document.addEventListener('click',e=>{
+  document.addEventListener('click', e => {
     if(!e.target.closest('.sidebar-bottom')) document.getElementById('sidebar-lang-dropdown').classList.remove('show');
   });
 
