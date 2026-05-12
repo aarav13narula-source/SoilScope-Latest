@@ -965,14 +965,149 @@ main{padding:28px 28px 48px}
 #toast.show{transform:translateX(0)}
 #toast.error{background:#c02c2c}
 
+/* ══════════════════════════════
+   MOBILE BOTTOM NAV
+══════════════════════════════ */
+.bottom-nav{
+  display:none;
+  position:fixed;bottom:0;left:0;right:0;z-index:300;
+  background:var(--green-900);
+  border-top:1px solid rgba(255,255,255,0.1);
+  padding:6px 0 max(6px, env(safe-area-inset-bottom));
+  box-shadow:0 -4px 20px rgba(0,0,0,0.3);
+}
+.bottom-nav-items{
+  display:flex;align-items:stretch;justify-content:space-around;
+}
+.bnav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;padding:6px 4px;border:none;background:transparent;
+  color:rgba(255,255,255,0.45);cursor:pointer;
+  font-family:'Outfit',sans-serif;font-size:10px;font-weight:500;
+  transition:color 0.2s;min-width:0;
+  -webkit-tap-highlight-color:transparent;
+}
+.bnav-item i{font-size:18px;transition:transform 0.2s}
+.bnav-item.active{color:var(--green-400)}
+.bnav-item.active i{transform:scale(1.15)}
+.bnav-item:active i{transform:scale(0.9)}
+
+/* Mobile sidebar overlay backdrop */
+.sidebar-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,0.55);
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+  z-index:199;
+  animation:overlayFade 0.25s ease;
+}
+.sidebar-overlay.show{display:block}
+@keyframes overlayFade{from{opacity:0}to{opacity:1}}
+
+/* Mobile hamburger in topbar (hidden on desktop) */
+.mobile-menu-btn{
+  display:none;
+  width:38px;height:38px;border-radius:50%;
+  background:var(--bg);border:1px solid var(--border);
+  color:var(--text-mid);cursor:pointer;
+  align-items:center;justify-content:center;
+  font-size:16px;transition:all 0.2s;flex-shrink:0;
+  -webkit-tap-highlight-color:transparent;
+}
+.mobile-menu-btn:hover{background:var(--green-100);color:var(--green-700)}
+[data-theme="dark"] .mobile-menu-btn:hover{background:rgba(82,183,136,0.15);color:var(--green-400)}
+
 /* ── RESPONSIVE ── */
 @media(max-width:768px){
-  .sidebar{width:var(--sidebar-w-sm)}
-  .sidebar-logo-text,.sidebar-text,.sidebar-lang-text,.sidebar-lang-arrow,.toggle-sidebar-text{opacity:0;width:0}
-  .main-content{margin-left:var(--sidebar-w-sm)}
-  main{padding:16px 16px 40px}
+  /* --- Sidebar: off-canvas drawer --- */
+  .sidebar{
+    width:var(--sidebar-w) !important;
+    transform:translateX(-100%);
+    transition:transform var(--speed) cubic-bezier(0.4,0,0.2,1),
+               width var(--speed) cubic-bezier(0.4,0,0.2,1);
+    box-shadow:none;
+  }
+  .sidebar.mobile-open{
+    transform:translateX(0);
+    box-shadow:4px 0 32px rgba(0,0,0,0.35);
+  }
+  /* Always show full text in mobile sidebar */
+  .sidebar .sidebar-logo-text,
+  .sidebar .sidebar-text,
+  .sidebar .sidebar-lang-text,
+  .sidebar .sidebar-lang-arrow,
+  .sidebar .toggle-sidebar-text{
+    opacity:1 !important;width:auto !important;
+  }
+  /* Hide desktop collapse btn in sidebar on mobile */
+  .toggle-sidebar-btn{display:none}
+
+  /* --- Main content: full width --- */
+  .main-content,
+  .main-content.expanded{
+    margin-left:0 !important;
+  }
+
+  /* --- Topbar --- */
+  .topbar{padding:0 14px;height:60px}
+  .mobile-menu-btn{display:flex}
+  .user-name{display:none}
+  .user-chip{padding:4px;border-radius:50%;gap:0}
+  .topbar-title{font-size:17px}
+
+  /* --- Main padding (extra bottom for bottom-nav) --- */
+  main{padding:14px 14px 80px}
+
+  /* --- Stats grid: 1 col on very small, 2 col on medium --- */
+  .stats-grid{grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+
+  /* --- Map --- */
+  .map-wrap{height:280px}
+  .map-header{padding:14px 16px;flex-direction:column;align-items:flex-start}
+  .map-controls{flex-wrap:wrap;gap:6px}
+  .location-panel{
+    position:static;width:100%;margin:0;
+    border-radius:0 0 var(--radius-md) var(--radius-md);
+  }
+
+  /* --- Location search bar --- */
+  .location-search-bar{flex-wrap:wrap}
+
+  /* --- Cards --- */
+  .card-body{padding:16px}
+  .card-header{padding:14px 16px}
+
+  /* --- Market --- */
   .market-charts-grid{grid-template-columns:1fr}
-  .location-panel{width:220px}
+
+  /* --- Chat --- */
+  .chat-shell{height:380px}
+
+  /* --- Login card --- */
+  .login-card{padding:32px 22px;margin:16px;max-width:100%}
+  .login-logo h1{font-size:24px}
+
+  /* --- Metrics grid --- */
+  .metrics-grid{grid-template-columns:1fr 1fr}
+
+  /* --- Tab nav scrollable --- */
+  .tab-nav{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tab-btn{padding:10px 14px;font-size:13px}
+
+  /* --- Page header --- */
+  .page-header{margin-bottom:18px}
+  .page-header h1{font-size:20px;gap:8px}
+
+  /* --- Bottom nav: visible on mobile --- */
+  .bottom-nav{display:block}
+}
+
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr}
+  .login-card{padding:28px 18px;margin:12px}
+  .metrics-grid{grid-template-columns:1fr}
+  .topbar{padding:0 12px}
+  main{padding:12px 12px 80px}
 }
 
 /* ── LOADING SPINNER ── */
@@ -1919,6 +2054,9 @@ main::before{
 <!-- ══ MAIN APP ══ -->
 <div id="app">
 
+<!-- SIDEBAR OVERLAY (mobile) -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeMobileSidebar()"></div>
+
   <!-- SIDEBAR -->
   <div class="sidebar" id="sidebar">
     <div class="sidebar-top">
@@ -1998,6 +2136,7 @@ main::before{
     <!-- TOPBAR -->
     <div class="topbar">
       <div class="topbar-title" id="topbar-title">
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu"><i class="fas fa-bars"></i></button>
         Dashboard
         <span class="badge-pill sky" style="font-size:10px"><i class="fas fa-satellite" style="font-size:9px"></i> LIVE DATA</span>
       </div>
@@ -2444,6 +2583,27 @@ main::before{
       </section>
     </main>
   </div>
+
+  <!-- BOTTOM NAV (mobile only) -->
+  <nav class="bottom-nav" id="bottom-nav">
+    <div class="bottom-nav-items">
+      <button class="bnav-item active" data-page="dashboard">
+        <i class="fas fa-th-large"></i><span>Home</span>
+      </button>
+      <button class="bnav-item" data-page="analysis">
+        <i class="fas fa-chart-bar"></i><span>Analysis</span>
+      </button>
+      <button class="bnav-item" data-page="crop-lens">
+        <i class="fas fa-robot"></i><span>AI Chat</span>
+      </button>
+      <button class="bnav-item" data-page="pest-patrol">
+        <i class="fas fa-bug"></i><span>Pests</span>
+      </button>
+      <button class="bnav-item" data-page="account">
+        <i class="fas fa-user-circle"></i><span>Account</span>
+      </button>
+    </div>
+  </nav>
 </div>
 
 <script>
@@ -3487,7 +3647,22 @@ function toggleTheme(){
 }
 
 /* ── SIDEBAR ── */
+function isMobile(){ return window.innerWidth <= 768; }
+
+function closeMobileSidebar(){
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  document.getElementById('sidebar-overlay').classList.remove('show');
+}
+
 function toggleSidebar(){
+  if(isMobile()){
+    const sb = document.getElementById('sidebar');
+    const ov = document.getElementById('sidebar-overlay');
+    const isOpen = sb.classList.contains('mobile-open');
+    if(isOpen){ closeMobileSidebar(); }
+    else { sb.classList.add('mobile-open'); ov.classList.add('show'); }
+    return;
+  }
   isSidebarCollapsed=!isSidebarCollapsed;
   const sb=document.getElementById('sidebar');
   const mc=document.getElementById('main-content');
@@ -3502,7 +3677,11 @@ const pageTitles={dashboard:'Dashboard',analysis:'Detailed Analysis',recommendat
 let _lastPage='';
 function navigateToPage(pageId){
   _lastPage=pageId;
+  // Close mobile sidebar on navigation
+  if(isMobile()) closeMobileSidebar();
   document.querySelectorAll('.sidebar-link').forEach(l=>l.classList.remove('active'));
+  // Sync bottom nav
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===pageId));
   // Exit animation on current active page
   const curPage=document.querySelector('.page.active');
   if(curPage&&curPage.id!==pageId){ curPage.classList.add('page-exit'); setTimeout(()=>{ curPage.classList.remove('page-exit'); curPage.classList.remove('active'); },200); }
@@ -3514,7 +3693,10 @@ function navigateToPage(pageId){
     const pg=document.getElementById(pageId);
     if(pg) pg.classList.add('active');
   },curPage&&curPage.id!==pageId?180:0);
-  document.getElementById('topbar-title').childNodes[0].nodeValue=pageTitles[pageId]||pageId;
+  const titleEl = document.getElementById('topbar-title');
+  const titleNodes = Array.from(titleEl.childNodes).filter(n=>n.nodeType===3);
+  if(titleNodes.length) titleNodes[titleNodes.length-1].nodeValue = pageTitles[pageId]||pageId;
+  else titleEl.insertAdjacentText('beforeend', pageTitles[pageId]||pageId);
   if(pageId==='market-trends'){
     setTimeout(()=>{ updatePriceCards(); updatePriceTrendChart(); updateMarketShareChart(); renderMSPTable(); },200);
     if(!window._marketFetched){ window._marketFetched=true; setTimeout(()=>{ refreshLiveMarketPrices(); fetchMSPUpdates(); },400); }
@@ -4858,6 +5040,12 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('theme-btn').addEventListener('click',toggleTheme);
   document.getElementById('login-theme-btn').addEventListener('click',toggleTheme);
   document.getElementById('toggle-sidebar').addEventListener('click',toggleSidebar);
+  // Mobile hamburger
+  document.getElementById('mobile-menu-btn').addEventListener('click',toggleSidebar);
+  // Bottom nav
+  document.querySelectorAll('.bnav-item').forEach(b=>{
+    b.addEventListener('click',()=>navigateToPage(b.dataset.page));
+  });
   document.getElementById('toggle-account-password').addEventListener('click',toggleAccountPW);
 
   // Navigation
