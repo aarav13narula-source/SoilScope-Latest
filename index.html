@@ -2299,9 +2299,9 @@ main::before{
   <div class="main-content" id="main-content">
     <!-- TOPBAR -->
     <div class="topbar">
-      <div class="topbar-title" id="topbar-title">
+      <div class="topbar-title" id="topbar-title" data-no-transl>
         <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu"><i class="fas fa-bars"></i></button>
-        Dashboard
+        <span id="topbar-page-title">Dashboard</span>
         <span class="badge-pill sky" style="font-size:10px"><i class="fas fa-satellite" style="font-size:9px"></i> LIVE DATA</span>
       </div>
       <div class="topbar-right">
@@ -2534,12 +2534,8 @@ main::before{
             <div style="display:flex;align-items:center;gap:8px;padding:9px 16px;background:rgba(82,183,136,0.06);border-bottom:1px solid var(--border)">
               <span style="width:7px;height:7px;border-radius:50%;background:var(--green-500);animation:livePulse 1.4s ease-in-out infinite;flex-shrink:0"></span>
               <span style="font-size:12px;color:var(--text-mid)">CropLens AI — Powered by Groq (LLaMA 3.1-8B) &nbsp;·&nbsp; <span style="color:var(--green-500);font-weight:600">Free · Fast Inference</span></span>
-              <select id="croplens-lang" onchange="localStorage.setItem('croplensLang',this.value)" style="margin-left:auto;font-size:11px;padding:3px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text-mid);cursor:pointer;font-family:'Outfit',sans-serif">
-                <option value="en">🇬🇧 English</option>
-                <option value="hi">🇮🇳 हिन्दी</option>
-                <option value="pa">🇮🇳 ਪੰਜਾਬੀ</option>
-                <option value="es">🇪🇸 Español</option>
-                <option value="fr">🇫🇷 Français</option>
+              <select id="croplens-lang" onchange="localStorage.setItem('croplensLang',this.value)" style="margin-left:auto;font-size:11px;padding:3px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text-mid);cursor:pointer;font-family:'Outfit',sans-serif;max-width:130px">
+                <!-- Populated dynamically from LANGUAGES by JS -->
               </select>
               <button onclick="document.getElementById('chat-messages').innerHTML='&lt;div class=\'message ai-message\'&gt;Hello! I\'m CropLens AI. Ask me anything about your farm.&lt;/div&gt;'" style="font-size:11px;padding:3px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text-mid);cursor:pointer;font-family:'Outfit',sans-serif"><i class="fas fa-trash-alt"></i> Clear</button>
             </div>
@@ -2560,16 +2556,16 @@ main::before{
       <!-- ── PEST PATROL ── -->
       <section id="pest-patrol" class="page">
         <div class="page-header">
-          <h1>Pest Patrol <span class="badge-pill saffron" style="font-size:10px">AI DETECTION</span></h1>
-          <p>Upload or capture a crop image to identify pests and get treatment plans</p>
+          <h1><span data-i18n="pest_patrol">Pest Patrol</span> <span class="badge-pill saffron" style="font-size:10px" data-i18n="ai_detection">AI DETECTION</span></h1>
+          <p data-i18n="pest_patrol_description">Upload or capture a crop image to identify pests and get treatment plans</p>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px">
           <!-- Upload card -->
           <div class="card">
             <div class="card-header">
-              <span class="card-title"><i class="fas fa-camera" style="color:var(--saffron)"></i> Image Analysis</span>
-              <span class="badge-pill" id="pp-status-badge" style="font-size:10px">READY</span>
+              <span class="card-title"><i class="fas fa-camera" style="color:var(--saffron)"></i> <span data-i18n="image_analysis">Image Analysis</span></span>
+              <span class="badge-pill" id="pp-status-badge" style="font-size:10px" data-i18n="ready">READY</span>
             </div>
             <div class="card-body">
               <div id="pp-drop-zone" style="border:2px dashed var(--border);border-radius:var(--radius-md);padding:32px;text-align:center;cursor:pointer;transition:all 0.25s;position:relative;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:hidden">
@@ -2579,17 +2575,17 @@ main::before{
                 </div>
                 <div id="pp-placeholder">
                   <i class="fas fa-leaf" style="font-size:40px;color:var(--green-400);margin-bottom:8px;display:block"></i>
-                  <div style="font-weight:600;color:var(--text-dark);margin-bottom:4px">Drop image here</div>
-                  <div style="font-size:13px;color:var(--text-light)">or click to upload a crop photo</div>
+                  <div style="font-weight:600;color:var(--text-dark);margin-bottom:4px" data-i18n="drop_image">Drop image here</div>
+                  <div style="font-size:13px;color:var(--text-light)" data-i18n="click_upload">or click to upload a crop photo</div>
                 </div>
                 <input type="file" id="pp-file-input" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer">
               </div>
               <div style="display:flex;gap:10px;margin-top:14px">
                 <button class="map-btn primary" id="pp-analyse-btn" style="flex:1;padding:12px" onclick="runPestDetection()">
-                  <i class="fas fa-search"></i> Analyse Image
+                  <i class="fas fa-search"></i> <span data-i18n="analyse_image">Analyse Image</span>
                 </button>
                 <button class="map-btn" id="pp-clear-btn" style="padding:12px" onclick="clearPestScan()">
-                  <i class="fas fa-times"></i> Clear
+                  <i class="fas fa-times"></i> <span data-i18n="clear">Clear</span>
                 </button>
               </div>
             </div>
@@ -2598,16 +2594,16 @@ main::before{
           <!-- Result card -->
           <div class="card">
             <div class="card-header">
-              <span class="card-title"><i class="fas fa-microscope" style="color:var(--green-500)"></i> Detection Result</span>
+              <span class="card-title"><i class="fas fa-microscope" style="color:var(--green-500)"></i> <span data-i18n="detection_result">Detection Result</span></span>
             </div>
             <div class="card-body" id="pp-result-body">
               <div id="pp-idle-state" style="text-align:center;padding:40px 20px;color:var(--text-light)">
                 <i class="fas fa-bug" style="font-size:36px;margin-bottom:12px;display:block;opacity:0.3"></i>
-                <div style="font-size:14px">Upload a crop photo to detect pests</div>
+                <div style="font-size:14px" data-i18n="upload_to_detect">Upload a crop photo to detect pests</div>
               </div>
               <div id="pp-loading-state" style="display:none;text-align:center;padding:40px 20px">
                 <div class="spinner" style="width:36px;height:36px;border-width:3px;margin:0 auto 16px;border-color:rgba(82,183,136,0.3);border-top-color:var(--green-500)"></div>
-                <div style="font-size:14px;color:var(--text-mid)" id="pp-loading-text">Scanning image…</div>
+                <div style="font-size:14px;color:var(--text-mid)" id="pp-loading-text" data-i18n="scanning">Scanning image…</div>
               </div>
               <div id="pp-result-state" style="display:none">
                 <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:16px">
@@ -2623,7 +2619,7 @@ main::before{
                 </div>
                 <div style="font-size:13px;color:var(--text-mid);line-height:1.6;margin-bottom:14px" id="pp-pest-desc">—</div>
                 <div style="background:var(--bg);border-radius:var(--radius-sm);padding:14px">
-                  <div style="font-weight:600;font-size:13px;color:var(--text-dark);margin-bottom:10px"><i class="fas fa-first-aid" style="color:var(--saffron)"></i> Treatment Plan</div>
+                  <div style="font-weight:600;font-size:13px;color:var(--text-dark);margin-bottom:10px"><i class="fas fa-first-aid" style="color:var(--saffron)"></i> <span data-i18n="treatment_plan">Treatment Plan</span></div>
                   <div id="pp-treatment-list" style="font-size:13px;color:var(--text-mid);line-height:1.8"></div>
                 </div>
               </div>
@@ -2634,10 +2630,10 @@ main::before{
         <!-- Detection History -->
         <div class="card">
           <div class="card-header">
-            <span class="card-title"><i class="fas fa-history" style="color:var(--sky)"></i> Detection History</span>
+            <span class="card-title"><i class="fas fa-history" style="color:var(--sky)"></i> <span data-i18n="detection_history">Detection History</span></span>
             <div style="display:flex;align-items:center;gap:10px">
               <span style="font-size:12px;color:var(--text-light)" id="pp-history-count">0 detections</span>
-              <button class="map-btn" style="padding:6px 12px;font-size:12px" onclick="clearPestHistory()"><i class="fas fa-trash-alt"></i> Clear</button>
+              <button class="map-btn" style="padding:6px 12px;font-size:12px" onclick="clearPestHistory()"><i class="fas fa-trash-alt"></i> <span data-i18n="clear">Clear</span></button>
             </div>
           </div>
           <div class="card-body" id="pp-history-body">
@@ -2836,7 +2832,32 @@ const translations = {
     err_no_account:"No account found with this phone number. Please create an account first.",
     err_phone_exists:"This phone number is already registered. Please sign in instead.",
     err_wrong_password:"Incorrect password. Please try again.",
-    err_invalid_login:"Incorrect phone number or password. Please try again."
+    err_invalid_login:"Incorrect phone number or password. Please try again.",
+    pest_patrol:"Pest Patrol",
+    ai_detection:"AI DETECTION",
+    pest_patrol_description:"Upload or capture a crop image to identify pests and get treatment plans",
+    image_analysis:"Image Analysis",
+    ready:"READY",
+    drop_image:"Drop image here",
+    click_upload:"or click to upload a crop photo",
+    analyse_image:"Analyse Image",
+    clear:"Clear",
+    detection_result:"Detection Result",
+    upload_to_detect:"Upload a crop photo to detect pests",
+    scanning:"Scanning image…",
+    treatment_plan:"Treatment Plan",
+    detection_history:"Detection History",
+    search_location:"Search",
+    my_location:"My Location",
+    fetch_data:"Fetch Data",
+    save_location:"Save",
+    farm_location:"Farm Location & Analysis",
+    detailed_analysis:"Detailed Analysis",
+    price_trends:"Price Trends",
+    refresh_prices:"Refresh Live Prices",
+    set_location:"Set your location",
+    set_location_desc:"Tap \"My Location\" or search for your farm to get personalised crop recommendations.",
+    other_recommendations:"Other Recommendations"
   },
   hi: {
     app_title:"SoilScope",app_subtitle:"कृषि बुद्धिमत्ता मंच",
@@ -3210,99 +3231,181 @@ const LANGUAGES = {
 /* ══════════════════════════════════════
    TRANSLATION ENGINE
 ══════════════════════════════════════ */
-// Load cache from localStorage: { 'fr': { key: translated, ... }, ... }
 let translCache = {};
 try { translCache = JSON.parse(localStorage.getItem('translCache') || '{}'); } catch(e) { translCache = {}; }
 
-// Per-session translated strings for current language
 let activeTranslations = {};
-
+let domTextMap = {};          // originalEnglish -> translated
+let _isTranslating = false;   // re-entry guard
 let currentLanguage = localStorage.getItem('language') || 'en';
 
+const SKIP_TAGS = new Set(['SCRIPT','STYLE','NOSCRIPT','OPTION','INPUT','TEXTAREA','SELECT','CODE','PRE']);
+
 function t(key){
-  // 1. Live API translations (current session / cache)
   if(activeTranslations[key]) return activeTranslations[key];
-  // 2. Built-in translations (5 languages)
   return (translations[currentLanguage]&&translations[currentLanguage][key])||(translations.en[key])||key;
 }
 
-/* --- Google Translate unofficial API --- */
 async function gtranslateOne(text, lang){
-  if(!text || !text.trim()) return text;
-  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(lang)}&dt=t&q=${encodeURIComponent(text)}`;
-  const r = await fetch(url);
-  const d = await r.json();
-  return d[0].map(p => p[0]).join('').trim();
+  if(!text||!text.trim()||text.trim().length<2) return text;
+  const url=`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(lang)}&dt=t&q=${encodeURIComponent(text)}`;
+  const r=await fetch(url); const d=await r.json();
+  return d[0].map(p=>p[0]).join('').trim();
 }
 
-/* Concurrency-limited batch translate all [data-i18n] strings */
-async function translateUI(lang){
-  // Collect unique keys → english source text
-  const keyMap = new Map();
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const k = el.getAttribute('data-i18n');
-    if(k && !keyMap.has(k)) keyMap.set(k, translations.en[k] || el.textContent.trim());
-  });
-  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-    const k = el.getAttribute('data-i18n-placeholder');
-    if(k && !keyMap.has(k)) keyMap.set(k, translations.en[k] || el.placeholder || '');
-  });
-
-  const entries = [...keyMap.entries()].filter(([,v]) => v.trim());
-  const result = {};
-  const CONCURRENCY = 8;
-  let i = 0;
-
-  // Update progress label
-  const lbl = document.getElementById('transl-sublabel');
-  const total = entries.length;
-
-  async function worker(){
-    while(i < entries.length){
-      const idx = i++;
-      const [key, text] = entries[idx];
-      try {
-        result[key] = await gtranslateOne(text, lang);
-      } catch(e) {
-        result[key] = translations.en[key] || text;
-      }
-      if(lbl) lbl.textContent = `${Math.min(idx+1, total)} / ${total} strings`;
+/* Collect text nodes that haven't been translated yet */
+function collectTextNodes(root, lang){
+  const results=[]; const seen=new Set();
+  function walk(node){
+    if(node.nodeType===Node.TEXT_NODE){
+      const parent=node.parentElement; if(!parent) return;
+      if(parent.closest('[data-no-transl]')) return;
+      if(parent.closest('[data-tlang="'+lang+'"]')) return; // already done
+      const text=node.textContent.trim(); if(text.length<2) return;
+      if(/^[\d\s\.\,\%\+\-\=\₹\$€£¥₩±\/\|:\°]+$/.test(text)) return;
+      // Skip if text is already a translated value (prevent double-translation)
+      if(domTextMap && Object.values(domTextMap).some(v=>v===text)) return;
+      if(!seen.has(text)){ seen.add(text); results.push({node,text}); }
+    } else if(node.nodeType===Node.ELEMENT_NODE){
+      if(SKIP_TAGS.has(node.tagName)) return;
+      if(node.getAttribute('data-no-transl')!==null) return;
+      if(node.getAttribute('data-tlang')===lang) return;
+      for(const child of node.childNodes) walk(child);
     }
   }
+  walk(root); return results;
+}
 
-  const workers = Array.from({length: Math.min(CONCURRENCY, entries.length)}, () => worker());
-  await Promise.all(workers);
+async function translateNodes(textNodes, lang){
+  if(!textNodes.length) return;
+  const toFetch=textNodes.filter(({text})=>!domTextMap[text]);
+  if(toFetch.length){
+    let idx=0;
+    async function worker(){
+      while(idx<toFetch.length){
+        const i=idx++; const {text}=toFetch[i];
+        try { domTextMap[text]=await gtranslateOne(text,lang); }
+        catch(e){ domTextMap[text]=text; }
+      }
+    }
+    await Promise.all(Array.from({length:Math.min(10,toFetch.length)},worker));
+  }
+  textNodes.forEach(({node,text})=>{
+    if(domTextMap[text]&&node.isConnected){
+      node.textContent=domTextMap[text];
+      if(node.parentElement) node.parentElement.setAttribute('data-tlang',lang);
+    }
+  });
+}
+
+async function translateUI(lang){
+  const keyMap=new Map();
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    if(k&&!keyMap.has(k)) keyMap.set(k,translations.en[k]||el.textContent.trim());
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{
+    const k=el.getAttribute('data-i18n-placeholder');
+    if(k&&!keyMap.has(k)) keyMap.set(k,translations.en[k]||el.placeholder||'');
+  });
+  const entries=[...keyMap.entries()].filter(([,v])=>v.trim());
+  const result={}; const CONCURRENCY=8; let i=0;
+  const lbl=document.getElementById('transl-sublabel');
+  const total=entries.length;
+  async function worker(){
+    while(i<entries.length){
+      const idx=i++; const [key,text]=entries[idx];
+      try { result[key]=await gtranslateOne(text,lang); }
+      catch(e){ result[key]=translations.en[key]||text; }
+      if(lbl) lbl.textContent=`Strings: ${Math.min(idx+1,total)} / ${total}`;
+    }
+  }
+  await Promise.all(Array.from({length:Math.min(CONCURRENCY,entries.length)},worker));
   return result;
 }
 
-/* Rebuild the dropdown with current language list + search filter */
+async function translateDOMContent(lang){
+  const main=document.querySelector('main'); if(!main) return;
+  const nodes=collectTextNodes(main,lang); if(!nodes.length) return;
+  const toFetch=nodes.filter(({text})=>!domTextMap[text]);
+  const lbl=document.getElementById('transl-sublabel');
+  if(lbl) lbl.textContent=`Page content: 0 / ${toFetch.length}`;
+  let idx=0;
+  async function worker(){
+    while(idx<toFetch.length){
+      const i=idx++; const {text}=toFetch[i];
+      try { domTextMap[text]=await gtranslateOne(text,lang); }
+      catch(e){ domTextMap[text]=text; }
+      if(lbl) lbl.textContent=`Page content: ${Math.min(i+1,toFetch.length)} / ${toFetch.length}`;
+    }
+  }
+  await Promise.all(Array.from({length:Math.min(10,toFetch.length)},worker));
+  nodes.forEach(({node,text})=>{
+    if(domTextMap[text]&&node.isConnected){
+      node.textContent=domTextMap[text];
+      if(node.parentElement) node.parentElement.setAttribute('data-tlang',lang);
+    }
+  });
+}
+
+function clearTranslMarkers(){
+  document.querySelectorAll('[data-tlang]').forEach(el=>el.removeAttribute('data-tlang'));
+}
+
+let _translObserver=null;
+function startTranslObserver(lang){
+  if(_translObserver) _translObserver.disconnect();
+  if(lang==='en') return;
+  _translObserver=new MutationObserver(mutations=>{
+    if(_isTranslating) return;
+    const newEls=[];
+    mutations.forEach(m=>m.addedNodes.forEach(n=>{
+      if(n.nodeType===Node.ELEMENT_NODE&&!n.closest('[data-no-transl]')&&n.getAttribute('data-tlang')!==lang)
+        newEls.push(n);
+    }));
+    if(!newEls.length) return;
+    clearTimeout(_translObserver._t);
+    _translObserver._t=setTimeout(async()=>{
+      _isTranslating=true;
+      for(const el of newEls){
+        const nodes=collectTextNodes(el,lang);
+        if(nodes.length) await translateNodes(nodes,lang);
+      }
+      _isTranslating=false;
+    },400);
+  });
+  const main=document.querySelector('main');
+  if(main) _translObserver.observe(main,{childList:true,subtree:true});
+}
+function stopTranslObserver(){ if(_translObserver){_translObserver.disconnect();_translObserver=null;} }
+
+function populateCropLensLangSelect(){
+  const sel=document.getElementById('croplens-lang'); if(!sel) return;
+  const saved=localStorage.getItem('croplensLang')||'en';
+  sel.innerHTML=Object.entries(LANGUAGES)
+    .map(([code,l])=>`<option value="${code}"${code===saved?' selected':''}>${l.flag} ${l.name}</option>`)
+    .join('');
+}
+
 function buildLangDropdown(filter=''){
-  const scroll = document.getElementById('lang-opts-scroll');
-  if(!scroll) return;
-  const q = filter.toLowerCase();
-  const html = Object.entries(LANGUAGES)
-    .filter(([code, l]) =>
-      !q ||
-      l.name.toLowerCase().includes(q) ||
-      (l.native && l.native.toLowerCase().includes(q)) ||
-      code.toLowerCase().includes(q)
-    )
-    .map(([code, l]) => {
-      const isActive = code === currentLanguage;
+  const scroll=document.getElementById('lang-opts-scroll'); if(!scroll) return;
+  const q=filter.toLowerCase();
+  const html=Object.entries(LANGUAGES)
+    .filter(([code,l])=>!q||l.name.toLowerCase().includes(q)||(l.native&&l.native.toLowerCase().includes(q))||code.toLowerCase().includes(q))
+    .map(([code,l])=>{
+      const isActive=code===currentLanguage;
       return `<div class="lang-opt${isActive?' active':''}" data-lang="${code}" style="display:flex;align-items:center;gap:8px">
         <span style="font-size:16px;line-height:1;flex-shrink:0">${l.flag}</span>
         <span style="flex:1;min-width:0">
           <span style="display:block;font-size:12px;font-weight:500">${l.name}</span>
           <span style="display:block;font-size:10px;opacity:0.5">${l.native}</span>
         </span>
-        ${isActive ? '<i class="fas fa-check" style="color:var(--green-400);font-size:10px;flex-shrink:0"></i>' : ''}
+        ${isActive?'<i class="fas fa-check" style="color:var(--green-400);font-size:10px;flex-shrink:0"></i>':''}
       </div>`;
     }).join('');
-  scroll.innerHTML = html || '<div style="padding:12px;color:rgba(255,255,255,0.4);font-size:12px;text-align:center">No languages found</div>';
-
-  // Attach click handlers
-  scroll.querySelectorAll('.lang-opt').forEach(o => {
-    o.addEventListener('click', () => {
+  scroll.innerHTML=html||'<div style="padding:12px;color:rgba(255,255,255,0.4);font-size:12px;text-align:center">No languages found</div>';
+  scroll.querySelectorAll('.lang-opt').forEach(o=>{
+    o.addEventListener('click',()=>{
       changeLanguage(o.dataset.lang);
       document.getElementById('sidebar-lang-dropdown').classList.remove('show');
     });
@@ -3310,96 +3413,105 @@ function buildLangDropdown(filter=''){
 }
 
 function applyTranslations(){
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const k = el.getAttribute('data-i18n');
-    const v = t(k);
-    if(v && v !== k) el.textContent = v;
+  _isTranslating=true;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n'); const v=t(k);
+    if(v&&v!==k) el.textContent=v;
   });
-  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-    const k = el.getAttribute('data-i18n-placeholder');
-    const v = t(k);
-    if(v) el.placeholder = v;
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{
+    const k=el.getAttribute('data-i18n-placeholder'); const v=t(k);
+    if(v) el.placeholder=v;
   });
-  const formToggle = document.getElementById('form-toggle-text');
-  const loginForm  = document.getElementById('login-form');
-  if(formToggle && loginForm){
-    if(loginForm.style.display !== 'none'){
-      formToggle.innerHTML = t('no_account') + ' <a href="#" id="form-toggle-link">' + t('create_account_link') + '</a>';
+  const formToggle=document.getElementById('form-toggle-text');
+  const loginForm=document.getElementById('login-form');
+  if(formToggle&&loginForm){
+    if(loginForm.style.display!=='none'){
+      formToggle.innerHTML=t('no_account')+' <a href="#" id="form-toggle-link">'+t('create_account_link')+'</a>';
     } else {
-      formToggle.innerHTML = t('already_account') + ' <a href="#" id="form-toggle-link">' + t('sign_in') + '</a>';
+      formToggle.innerHTML=t('already_account')+' <a href="#" id="form-toggle-link">'+t('sign_in')+'</a>';
     }
-    const link = document.getElementById('form-toggle-link');
-    if(link) link.addEventListener('click', e => { e.preventDefault(); toggleLoginForm(); });
+    const link=document.getElementById('form-toggle-link');
+    if(link) link.addEventListener('click',e=>{e.preventDefault();toggleLoginForm();});
   }
-  const langEl = document.getElementById('account-language');
-  if(langEl) langEl.textContent = LANGUAGES[currentLanguage]?.name || 'English';
-  // RTL support
-  document.documentElement.dir = LANGUAGES[currentLanguage]?.rtl ? 'rtl' : 'ltr';
+  const langEl=document.getElementById('account-language');
+  if(langEl) langEl.textContent=LANGUAGES[currentLanguage]?.name||'English';
+  const titleSpan=document.getElementById('topbar-page-title');
+  if(titleSpan){ const raw=titleSpan.textContent; if(domTextMap[raw]) titleSpan.textContent=domTextMap[raw]; }
+  document.documentElement.dir=LANGUAGES[currentLanguage]?.rtl?'rtl':'ltr';
+  // Re-apply cached DOM translations
+  if(currentLanguage!=='en'&&Object.keys(domTextMap).length){
+    const main=document.querySelector('main');
+    if(main){ const nodes=collectTextNodes(main,currentLanguage); nodes.forEach(({node,text})=>{ if(domTextMap[text]&&node.isConnected){node.textContent=domTextMap[text];if(node.parentElement)node.parentElement.setAttribute('data-tlang',currentLanguage);} }); }
+  }
+  _isTranslating=false;
 }
 
 async function changeLanguage(lang){
-  if(lang === currentLanguage){ return; }
+  if(lang===currentLanguage) return;
+  const langInfo=LANGUAGES[lang]||{name:lang,flag:'🌐'};
 
-  const langInfo = LANGUAGES[lang] || {name: lang, flag:'🌐'};
+  if(lang==='en'){
+    stopTranslObserver(); clearTranslMarkers(); domTextMap={}; activeTranslations={};
+    currentLanguage='en'; localStorage.setItem('language','en');
+    document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');const v=translations.en[k];if(v)el.textContent=v;});
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const k=el.getAttribute('data-i18n-placeholder');if(translations.en[k])el.placeholder=translations.en[k];});
+    document.documentElement.dir='ltr';
+    const lbtn=document.getElementById('sidebar-lang-text'); if(lbtn) lbtn.textContent='English';
+    buildLangDropdown(); showToast('🇬🇧 English'); return;
+  }
 
-  // Built-in translations: instant (en, hi, pa, es, fr)
   if(translations[lang]){
-    currentLanguage = lang;
-    localStorage.setItem('language', lang);
-    activeTranslations = {};
-    // Merge any cached API translations for this lang
-    if(translCache[lang]) activeTranslations = {...translCache[lang]};
-    document.querySelectorAll('.lang-opt').forEach(o => o.classList.toggle('active', o.dataset.lang === lang));
-    const el = document.getElementById('sidebar-lang-text');
-    if(el) el.textContent = langInfo.native || langInfo.name;
+    stopTranslObserver(); clearTranslMarkers();
+    domTextMap=translCache[lang]?._dom||{}; activeTranslations={};
+    currentLanguage=lang; localStorage.setItem('language',lang);
     applyTranslations();
-    buildLangDropdown();
-    showToast(`${langInfo.flag} ${langInfo.name}`);
-    return;
+    document.querySelectorAll('.lang-opt').forEach(o=>o.classList.toggle('active',o.dataset.lang===lang));
+    const el=document.getElementById('sidebar-lang-text'); if(el) el.textContent=langInfo.native||langInfo.name;
+    buildLangDropdown(); if(Object.keys(domTextMap).length) startTranslObserver(lang);
+    showToast(`${langInfo.flag} ${langInfo.name}`); return;
   }
 
-  // Check cache first
   if(translCache[lang]){
-    currentLanguage = lang;
-    localStorage.setItem('language', lang);
-    activeTranslations = {...translCache[lang]};
-    document.querySelectorAll('.lang-opt').forEach(o => o.classList.toggle('active', o.dataset.lang === lang));
-    const el = document.getElementById('sidebar-lang-text');
-    if(el) el.textContent = langInfo.native || langInfo.name;
+    stopTranslObserver(); clearTranslMarkers();
+    activeTranslations={...translCache[lang]}; domTextMap=activeTranslations._dom||{}; delete activeTranslations._dom;
+    currentLanguage=lang; localStorage.setItem('language',lang);
     applyTranslations();
-    buildLangDropdown();
-    showToast(`${langInfo.flag} ${langInfo.name}`);
-    return;
+    document.querySelectorAll('.lang-opt').forEach(o=>o.classList.toggle('active',o.dataset.lang===lang));
+    const el=document.getElementById('sidebar-lang-text'); if(el) el.textContent=langInfo.native||langInfo.name;
+    buildLangDropdown(); startTranslObserver(lang);
+    showToast(`${langInfo.flag} ${langInfo.name}`); return;
   }
 
-  // Show loading overlay
-  const overlay = document.getElementById('transl-overlay');
-  const label   = document.getElementById('transl-label');
-  if(overlay){ overlay.classList.add('show'); }
-  if(label) label.textContent = `Translating to ${langInfo.name}…`;
+  const overlay=document.getElementById('transl-overlay');
+  const label=document.getElementById('transl-label');
+  const sublbl=document.getElementById('transl-sublabel');
+  if(overlay) overlay.classList.add('show');
+  if(label) label.textContent=`Translating to ${langInfo.name}…`;
+  if(sublbl) sublbl.textContent='Starting…';
 
   try {
-    const result = await translateUI(lang);
-    // Save to cache
-    translCache[lang] = result;
-    try { localStorage.setItem('translCache', JSON.stringify(translCache)); } catch(e){}
-
-    currentLanguage = lang;
-    localStorage.setItem('language', lang);
-    activeTranslations = {...result};
-    document.querySelectorAll('.lang-opt').forEach(o => o.classList.toggle('active', o.dataset.lang === lang));
-    const el = document.getElementById('sidebar-lang-text');
-    if(el) el.textContent = langInfo.native || langInfo.name;
+    _isTranslating=true; stopTranslObserver(); clearTranslMarkers(); domTextMap={};
+    const result=await translateUI(lang);
+    if(sublbl) sublbl.textContent='Translating page content…';
+    currentLanguage=lang; activeTranslations={...result};
     applyTranslations();
-    buildLangDropdown();
+    await translateDOMContent(lang);
+    translCache[lang]={...result,_dom:{...domTextMap}};
+    try { localStorage.setItem('translCache',JSON.stringify(translCache)); } catch(e){}
+    localStorage.setItem('language',lang);
+    document.querySelectorAll('.lang-opt').forEach(o=>o.classList.toggle('active',o.dataset.lang===lang));
+    const el=document.getElementById('sidebar-lang-text'); if(el) el.textContent=langInfo.native||langInfo.name;
+    applyTranslations(); buildLangDropdown(); startTranslObserver(lang);
     showToast(`${langInfo.flag} ${langInfo.name}`);
   } catch(err){
-    console.error('Translation failed:', err);
-    showToast('Translation failed — using English');
+    console.error('Translation failed:',err);
+    showToast('Translation failed — check connection');
   } finally {
-    if(overlay) overlay.classList.remove('show');
+    _isTranslating=false; if(overlay) overlay.classList.remove('show');
   }
 }
+
+
 
 /* ══════════════════════════════════════
    DATA ENGINE — ALL ORIGINAL LOGIC
@@ -4128,10 +4240,13 @@ function navigateToPage(pageId){
     const pg=document.getElementById(pageId);
     if(pg) pg.classList.add('active');
   },curPage&&curPage.id!==pageId?180:0);
-  const titleEl = document.getElementById('topbar-title');
-  const titleNodes = Array.from(titleEl.childNodes).filter(n=>n.nodeType===3);
-  if(titleNodes.length) titleNodes[titleNodes.length-1].nodeValue = pageTitles[pageId]||pageId;
-  else titleEl.insertAdjacentText('beforeend', pageTitles[pageId]||pageId);
+  // Update topbar title via dedicated span (prevents text-node duplication)
+  const titleSpan = document.getElementById('topbar-page-title');
+  if(titleSpan){
+    const rawTitle = pageTitles[pageId] || pageId;
+    // Use translated title if available
+    titleSpan.textContent = domTextMap[rawTitle] || activeTranslations[rawTitle] || rawTitle;
+  }
   if(pageId==='market-trends'){
     setTimeout(()=>{ updatePriceCards(); updatePriceTrendChart(); updateMarketShareChart(); renderMSPTable(); },200);
     if(!window._marketFetched){ window._marketFetched=true; setTimeout(()=>{ refreshLiveMarketPrices(); fetchMSPUpdates(); },400); }
@@ -5455,11 +5570,19 @@ document.addEventListener('DOMContentLoaded',()=>{
   // Language — on startup just apply existing translations without re-fetching
   const _initLang = localStorage.getItem('language') || 'en';
   currentLanguage = _initLang;
-  if(translCache[_initLang]) activeTranslations = {...translCache[_initLang]};
+  if(translCache[_initLang]){
+    activeTranslations = {...translCache[_initLang]};
+    domTextMap = translCache[_initLang]._dom || {};
+    delete activeTranslations._dom;
+  }
   applyTranslations();
   const _initLangInfo = LANGUAGES[_initLang];
   const _initLangEl = document.getElementById('sidebar-lang-text');
   if(_initLangEl && _initLangInfo) _initLangEl.textContent = _initLangInfo.native || _initLangInfo.name;
+  // Populate CropLens chat language selector
+  populateCropLensLangSelect();
+  // Start observer if non-English
+  if(_initLang !== 'en') startTranslObserver(_initLang);
 
   // Auth event listeners
   document.getElementById('login-form').addEventListener('submit',handleLogin);
@@ -5558,9 +5681,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   // Load saved custom logo
   loadSavedLogo();
-  // Restore CropLens language
-  const clSaved=localStorage.getItem('croplensLang');
-  if(clSaved){const sel=document.getElementById('croplens-lang');if(sel)sel.value=clSaved;}
+  // CropLens language select is populated in language init above (populateCropLensLangSelect)
 
   // Init carousel placeholder
   updateCarousel();
