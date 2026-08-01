@@ -217,7 +217,7 @@ Claude was used as a refinement and review tool on top of that handwritten found
 - 🎨 **Interface polish.** Light mode contrast corrections, styling consistency, responsive behaviour
 - 🌐 **Localisation support.** Hindi, Punjabi and Marathi translation strings
 
-Every suggestion was reviewed, tested and integrated by me. Claude did not architect this application and did not write its foundational logic.
+Every suggestion was reviewed, tested and integrated by us. Claude did not architect this application and did not write its foundational logic.
 
 ### 🖼️ Where Gemini assisted
 
@@ -318,11 +318,11 @@ Stated openly, because a tool farmers rely on should be honest about its edges.
 
 <div align="center">
 
-## 👤 Author
+## 👤 Authors
 
-**Aarav Narula**
+**Aarav Narula, Siddak Puri, Agamjot Singh**
 
-Student Lead, AI Student Community
+Team Application ID: 1003
 Class 10, Manav Mangal Smart World, Zirakpur
 
 [![Live](https://img.shields.io/badge/Live_App-soilscope.vercel.app-2d6a4f?style=for-the-badge&logo=vercel&logoColor=white)](https://soilscope.vercel.app)
