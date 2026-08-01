@@ -332,7 +332,7 @@ Class 10, Manav Mangal Smart World, Zirakpur
 ---
 
 ### 🌾 Built for the farmers who feed us
-
+*ALL TRADEMARKS TAKEN*
 <sub>If this project helped you, consider giving it a ⭐</sub>
 
 </div>
