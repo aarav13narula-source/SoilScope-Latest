@@ -61,7 +61,7 @@ Free, Pro and Max tiers with a live credit system. Pro credits refill on a rolli
 ---
 
 ## 🚀 Getting Started
-
+###*YOU CAN ALSO VISIT IT ON A VERCEL DEPLOYED WEBSITE: soilscope.vercel.app*
 ### Run it locally
 
 ```bash
@@ -127,7 +127,7 @@ Open `index.html` and set the following constants:
 These rules prevent bulk harvesting of the account list while keeping phone based login functional.
 
 
-YOU CAN ALSO VISIT IT ON A VERCEL DEPLOYED WEBSITE: soilscope.vercel.app
+
 </details>
 
 ---
