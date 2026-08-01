@@ -126,6 +126,8 @@ Open `index.html` and set the following constants:
 
 These rules prevent bulk harvesting of the account list while keeping phone based login functional.
 
+
+YOU CAN ALSO VISIT IT ON A VERCEL DEPLOYED WEBSITE: soilscope.vercel.app
 </details>
 
 ---
